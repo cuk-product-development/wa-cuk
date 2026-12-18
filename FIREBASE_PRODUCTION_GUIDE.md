@@ -37,7 +37,7 @@ Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala ter
 
 ### Catatan Vercel
 
-Vercel dapat menjalankan Next.js API, tetapi bukan proses Baileys yang dijamin selalu hidup. Sesi yang ditulis di `/tmp` bersifat sementara dan dapat hilang saat instance diganti; proses WebSocket juga bisa dihentikan. Gunakan Vercel untuk preview atau UI, bukan sebagai gateway WhatsApp produksi yang persisten.
+Vercel dapat menjalankan Next.js API, tetapi bukan proses Baileys yang dijamin selalu hidup. Endpoint WhatsApp dan campaign saat ini digabung dalam satu API function, sedangkan data campaign dan sesi ditulis ke `/tmp` agar tidak menulis ke filesystem aplikasi yang read-only. `/tmp` hanya sementara dan hanya tersedia pada instance yang sama; data dapat hilang saat instance diganti, dan proses WebSocket dapat dihentikan. Ini hanya best-effort untuk pengujian, bukan gateway WhatsApp produksi yang persisten.
 
 ## 1. Buat project dan aktifkan billing
 
