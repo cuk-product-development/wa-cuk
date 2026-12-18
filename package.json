@@ -6,9 +6,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "next dev -p 3007",
+    "dev": "next dev -H 127.0.0.1 -p 3007",
     "build": "next build",
-    "start": "next start -p 3007"
+    "start": "next start -H 127.0.0.1 -p 3007"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "7.2.4",

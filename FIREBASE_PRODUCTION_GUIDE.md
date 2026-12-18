@@ -37,7 +37,9 @@ Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala ter
 
 ### Catatan Vercel
 
-Vercel dapat menjalankan Next.js API, tetapi bukan proses Baileys yang dijamin selalu hidup. Endpoint WhatsApp dan campaign saat ini digabung dalam satu API function, sedangkan data campaign dan sesi ditulis ke `/tmp` agar tidak menulis ke filesystem aplikasi yang read-only. `/tmp` hanya sementara dan hanya tersedia pada instance yang sama; data dapat hilang saat instance diganti, dan proses WebSocket dapat dihentikan. Ini hanya best-effort untuk pengujian, bukan gateway WhatsApp produksi yang persisten.
+Vercel dapat menjalankan UI Next.js, tetapi bukan proses Baileys yang dijamin selalu hidup. Untuk memakai sesi Baileys di PC yang sama saat membuka UI Vercel, jalankan aplikasi Next.js di PC pada `127.0.0.1:3007`; halaman dashboard Vercel mengirim request WhatsApp dan campaign langsung ke API lokal tersebut. Sesi `.baileys_auth` dan data campaign tetap berada di PC. Browser mungkin meminta izin akses jaringan lokal. PC dan proses Next.js harus tetap hidup, dan cara ini hanya berlaku di browser pada PC itu.
+
+API Function Vercel sendiri tidak dapat membaca sesi atau filesystem PC. Jika UI harus dipakai dari perangkat lain, diperlukan backend persisten yang dapat dijangkau melalui HTTPS dan dilindungi autentikasi; jangan mengekspos endpoint pengiriman tanpa perlindungan.
 
 ## 1. Buat project dan aktifkan billing
 

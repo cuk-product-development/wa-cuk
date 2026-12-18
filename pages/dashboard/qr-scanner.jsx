@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Layout from '../../components/Layout'
 import ProtectedRoute from '../../components/ProtectedRoute'
+import { localApiUrl } from '../../utils/localApi'
 
 export default function QRScanner() {
   const [qrCode, setQrCode] = useState(null)
@@ -14,7 +15,7 @@ export default function QRScanner() {
 
   const fetchQR = async () => {
     try {
-      const res = await fetch('/api/wa/qr')
+      const res = await fetch(localApiUrl('/api/wa/qr'))
       const json = await res.json()
       if (json.qr) { setQrCode(json.qr); setError('') }
       else setError(json.message || 'QR belum tersedia')
@@ -24,7 +25,7 @@ export default function QRScanner() {
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch('/api/wa/status')
+      const res = await fetch(localApiUrl('/api/wa/status'))
       const json = await res.json()
       setWaStatus(json.wa_status)
     } catch (_) {}
@@ -32,7 +33,7 @@ export default function QRScanner() {
 
   useEffect(() => {
     // Trigger WA init
-    fetch('/api/wa/init').catch(() => {})
+    fetch(localApiUrl('/api/wa/init')).catch(() => {})
     fetchQR()
     fetchStatus()
     statusInterval.current = setInterval(fetchStatus, 8000)
@@ -63,7 +64,7 @@ export default function QRScanner() {
     setLoading(true)
 
     try {
-      await fetch('/api/wa/logout', { method: 'POST' })
+      await fetch(localApiUrl('/api/wa/logout'), { method: 'POST' })
     } catch (_) {}
 
     await new Promise(r => setTimeout(r, 2500))

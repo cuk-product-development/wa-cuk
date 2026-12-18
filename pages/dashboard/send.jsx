@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Layout from '../../components/Layout'
 import ProtectedRoute from '../../components/ProtectedRoute'
+import { localApiUrl } from '../../utils/localApi'
 
 export default function Send() {
   const [campaignName, setCampaignName] = useState('')
@@ -23,7 +24,7 @@ export default function Send() {
     setLoading(true)
     setResponse(null)
     try {
-      const res = await fetch('/api/campaigns', {
+      const res = await fetch(localApiUrl('/api/campaigns'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: campaignName, message, target_numbers: validPhones.join(','), auto_send: true }),
