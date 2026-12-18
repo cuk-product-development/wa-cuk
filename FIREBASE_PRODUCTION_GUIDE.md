@@ -2,9 +2,9 @@
 
 ## Rekomendasi untuk aplikasi ini
 
-Aplikasi ini bukan frontend Next.js statis. Ia menjalankan `whatsapp-web.js` dengan Chromium yang harus tetap hidup, menyimpan sesi WhatsApp di `.wwebjs_auth`, dan menyimpan campaign di file JSON lokal (`data/campaigns.json` dan `data/messages.json`).
+Aplikasi ini bukan frontend Next.js statis. Ia menjalankan koneksi WhatsApp Web melalui Baileys, menyimpan sesi di `.baileys_auth`, dan menyimpan campaign di file JSON lokal (`data/campaigns.json` dan `data/messages.json`).
 
-Karena itu, **jangan deploy seluruh aplikasi ke Firebase Hosting atau Firebase App Hosting tanpa mengubah arsitektur**. Hosting/App Hosting dapat mengganti atau menghentikan instance; filesystem-nya bukan penyimpanan permanen. Akibatnya sesi WhatsApp dapat putus dan file data lokal bisa hilang.
+Karena itu, **jangan deploy seluruh aplikasi ke Firebase Hosting atau Vercel dengan asumsi koneksi WhatsApp dan file lokal akan persisten**. Platform function dapat mengganti atau menghentikan instance; filesystem-nya bukan penyimpanan permanen. Akibatnya koneksi WhatsApp dapat putus dan file data lokal bisa hilang.
 
 Untuk mempertahankan cara kerja aplikasi saat ini, gunakan **Compute Engine VM dengan persistent disk**. VM tetap berada di project Google Cloud yang sama dengan Firebase. Firebase Hosting masih dapat digunakan untuk situs statis terpisah, tetapi tidak diperlukan untuk menjalankan aplikasi ini.
 
@@ -12,11 +12,11 @@ Untuk mempertahankan cara kerja aplikasi saat ini, gunakan **Compute Engine VM d
 
 ## Kalau harus gratis
 
-Untuk aplikasi ini, **tidak ada opsi Firebase gratis yang dapat dijanjikan tetap online sekaligus menjaga browser WhatsApp dan sesi lokal tetap hidup**:
+Untuk aplikasi ini, **tidak ada opsi serverless gratis yang dapat dijanjikan tetap online sekaligus menjaga koneksi Baileys dan sesi lokal tetap hidup**:
 
-- Firebase Spark cocok untuk hosting web statis, bukan proses Next.js server dan Chromium persisten seperti aplikasi ini.
-- Google Cloud Free Tier menyediakan satu VM `e2-micro` di region AS tertentu dan 30 GB-month persistent disk. RAM VM ini hanya 1 GB; menjalankan Next.js dan Chrome bersama-sama tidak andal dan kemungkinan kehabisan memori.
-- Cloud Run memiliki kuota gratis untuk pemakaian request-based, tetapi instance dapat scale-to-zero/restart dan filesystem tidak persisten. Itu tidak cocok sebagai proses WhatsApp Web yang harus selalu aktif.
+- Firebase Spark cocok untuk hosting web statis, bukan proses Node.js persisten seperti aplikasi ini.
+- Google Cloud Free Tier menyediakan satu VM `e2-micro` di region AS tertentu dan 30 GB-month persistent disk. RAM VM ini hanya 1 GB; performa Next.js dan Baileys perlu diuji.
+- Cloud Run memiliki kuota gratis untuk pemakaian request-based, tetapi instance dapat scale-to-zero/restart dan filesystem tidak persisten. Itu tidak cocok sebagai proses WhatsApp yang harus selalu aktif.
 - Firebase App Hosting memerlukan paket Blaze. Kuota gratis pada beberapa komponen bukan berarti seluruh aplikasi selalu gratis.
 - Kredit Google Cloud $300 (jika akun memenuhi syarat) hanya berlaku selama 90 hari, bukan gratis permanen.
 
@@ -26,14 +26,18 @@ Sumber batas dan harga resmi: [Firebase plans](https://firebase.google.com/prici
 
 Jalankan aplikasi pada PC yang selalu menyala dan gunakan akses privat, misalnya LAN atau VPN pribadi. Langkah dasarnya:
 
-1. Pasang Node.js dan Google Chrome pada PC.
+1. Pasang Node.js 20 atau lebih baru pada PC.
 2. Salin source code ke PC, lalu jalankan `npm ci` dan `npm run build`.
-3. Set `ENABLE_WA_WEB=true` dan `CHROME_PATH` ke lokasi Chrome pada PC.
+3. Baileys tidak membutuhkan Chrome; koneksi WhatsApp aktif otomatis saat server dimulai.
 4. Jalankan `npm start`; aplikasi memakai port 3007.
-5. Pertahankan folder `.wwebjs_auth` dan `data/` pada disk PC, serta buat backup rutin.
+5. Pertahankan folder `.baileys_auth` dan `data/` pada disk PC, serta buat backup rutin.
 6. Jangan membuka port aplikasi langsung ke internet. Gunakan VPN dan tambahkan autentikasi server-side sebelum dipakai dari jaringan luar.
 
-Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala terus dan bukan hosting Firebase. Jika wajib berjalan di Google Cloud 24/7, gunakan VM berbayar yang cukup kuat atau pisahkan aplikasi menjadi backend WhatsApp persisten dan frontend Firebase.
+Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala terus dan bukan hosting Firebase. Jika wajib berjalan di Google Cloud 24/7, gunakan VM dengan disk persisten atau pisahkan aplikasi menjadi backend WhatsApp persisten dan frontend Firebase/Vercel.
+
+### Catatan Vercel
+
+Vercel dapat menjalankan Next.js API, tetapi bukan proses Baileys yang dijamin selalu hidup. Sesi yang ditulis di `/tmp` bersifat sementara dan dapat hilang saat instance diganti; proses WebSocket juga bisa dihentikan. Gunakan Vercel untuk preview atau UI, bukan sebagai gateway WhatsApp produksi yang persisten.
 
 ## 1. Buat project dan aktifkan billing
 
@@ -43,7 +47,7 @@ Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala ter
 4. Buka [Google Cloud Console](https://console.cloud.google.com/) dengan project yang sama.
 5. Aktifkan **Compute Engine API** bila diminta.
 
-Firebase Hosting saja tidak dapat menjalankan proses Chromium persisten yang dibutuhkan oleh WhatsApp Web.
+Firebase Hosting statis saja tidak menjalankan proses Node.js persisten yang dibutuhkan oleh Baileys.
 
 ## 2. Buat VM production
 
@@ -51,7 +55,7 @@ Di Google Cloud Console:
 
 1. Buka **Compute Engine → VM instances → Create instance**.
 2. Pilih Ubuntu 22.04 LTS atau versi LTS yang masih didukung.
-3. Untuk awal, gunakan setidaknya **2 vCPU dan 8 GB RAM**; Chromium dan Next.js berjalan dalam VM yang sama.
+3. Untuk awal, gunakan setidaknya **2 vCPU dan 4 GB RAM** untuk Next.js dan Baileys.
 4. Buat persistent boot disk minimal 30 GB. Tambahkan disk persistent terpisah jika ingin memisahkan data aplikasi.
 5. Tetapkan static external IP jika aplikasi akan memakai domain.
 6. Jangan membuka port 3007 ke publik. Nanti hanya Nginx pada port 80/443 yang menerima koneksi.
@@ -65,26 +69,21 @@ sudo apt upgrade -y
 sudo apt install -y nginx ca-certificates curl gnupg
 ```
 
-### Pasang Node.js dan Chrome
+### Pasang Node.js
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 node --version
 npm --version
-
-curl -fLo /tmp/google-chrome.deb \
-  https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-sudo apt install -y /tmp/google-chrome.deb
-google-chrome-stable --version
 ```
 
-`CHROME_PATH` untuk aplikasi ini akan diarahkan ke `/usr/bin/google-chrome-stable`.
+Baileys berjalan melalui WebSocket dan tidak membutuhkan Chrome/Chromium.
 
 ## 3. Salin kode aplikasi ke VM
 
-Jangan salin `node_modules`, `.next`, `.env.local`, atau `.wwebjs_auth` dari komputer development.
-Folder `.wwebjs_auth` berisi kredensial sesi WhatsApp; pasangkan nomor WhatsApp dari halaman QR setelah aplikasi production berjalan.
+Jangan salin `node_modules`, `.next`, `.env.local`, atau `.baileys_auth` dari komputer development.
+Folder `.baileys_auth` berisi kredensial sesi WhatsApp; pasangkan nomor WhatsApp dari halaman QR setelah aplikasi production berjalan.
 
 ### Opsi A — upload arsip dari Windows
 
@@ -94,7 +93,7 @@ Di PowerShell pada folder project:
 tar.exe -czf wa-blast.tar.gz `
   --exclude=node_modules `
   --exclude=.next `
-  --exclude=.wwebjs_auth `
+  --exclude=.baileys_auth `
   --exclude=.env.local `
   --exclude=.git `
   .
@@ -113,11 +112,11 @@ sudo tar -xzf ~/wa-blast.tar.gz -C /opt/whatsappJS
 sudo chown -R waapp:waapp /opt/whatsappJS
 ```
 
-Saat upload versi aplikasi berikutnya, **jangan menimpa folder `data/` atau `.wwebjs_auth/`**. Backup keduanya terlebih dahulu.
+Saat upload versi aplikasi berikutnya, **jangan menimpa folder `data/` atau `.baileys_auth/`**. Backup keduanya terlebih dahulu.
 
 ### Opsi B — clone repository
 
-Jika project sudah ada di GitHub, clone repository ke `/opt/whatsappJS` dan pastikan repository tidak berisi `.env.local`, `.wwebjs_auth`, atau data production.
+Jika project sudah ada di GitHub, clone repository ke `/opt/whatsappJS` dan pastikan repository tidak berisi `.env.local`, `.baileys_auth`, atau data production.
 
 ## 4. Install dependency dan build
 
@@ -131,8 +130,8 @@ Pastikan folder berikut tersedia dan dapat ditulis oleh user `waapp`:
 
 ```bash
 sudo -u waapp test -w /opt/whatsappJS/data
-sudo -u waapp mkdir -p /opt/whatsappJS/.wwebjs_auth
-sudo chown -R waapp:waapp /opt/whatsappJS/data /opt/whatsappJS/.wwebjs_auth
+sudo -u waapp mkdir -p /opt/whatsappJS/.baileys_auth
+sudo chown -R waapp:waapp /opt/whatsappJS/data /opt/whatsappJS/.baileys_auth
 ```
 
 ## 5. Atur environment production
@@ -148,8 +147,6 @@ Isi minimal:
 
 ```dotenv
 NODE_ENV=production
-ENABLE_WA_WEB=true
-CHROME_PATH=/usr/bin/google-chrome-stable
 ```
 
 Jangan memasukkan password atau token ke repository. Jika nanti ada secret, simpan di Secret Manager atau file environment dengan permission terbatas.
@@ -234,7 +231,7 @@ Di firewall Google Cloud, izinkan HTTPS (443) dan HTTP (80) bila diperlukan untu
 1. Buka `https://app.example.com/dashboard/qr-scanner`.
 2. Tunggu QR muncul, lalu scan dari WhatsApp → **Perangkat tertaut**.
 3. Periksa status koneksi pada dashboard.
-4. Sesi tersimpan pada `/opt/whatsappJS/.wwebjs_auth`. Jangan hapus folder itu ketika deploy atau restart.
+4. Sesi tersimpan pada `/opt/whatsappJS/.baileys_auth`. Jangan hapus folder itu ketika deploy atau restart.
 
 Status service:
 
@@ -251,12 +248,12 @@ Backup sebelum update:
 sudo systemctl stop wa-blast
 sudo tar -czf /var/backups/wa-blast-$(date +%F-%H%M).tar.gz \
   /opt/whatsappJS/data \
-  /opt/whatsappJS/.wwebjs_auth
+  /opt/whatsappJS/.baileys_auth
 ```
 
 Saat update:
 
-1. Upload/ambil source baru tanpa `.env.local`, `data/`, atau `.wwebjs_auth/`.
+1. Upload/ambil source baru tanpa `.env.local`, `data/`, atau `.baileys_auth/`.
 2. Pertahankan data production dan sesi WhatsApp yang sudah ada.
 3. Jalankan `npm ci` dan `npm run build`.
 4. Jalankan `sudo systemctl restart wa-blast`.
@@ -269,7 +266,7 @@ File JSON saat ini bukan database production yang aman untuk banyak request bers
 - [ ] Autentikasi dan otorisasi server-side ditambahkan ke semua endpoint privat.
 - [ ] Akses VM dibatasi; port 3007 tidak terbuka ke publik.
 - [ ] HTTPS aktif dan domain mengarah ke static IP VM.
-- [ ] `.env.local`, `.wwebjs_auth`, dan data pribadi tidak masuk Git.
-- [ ] Backup `data/` dan `.wwebjs_auth/` tersimpan aman.
-- [ ] Hanya satu instance menjalankan `whatsapp-web.js`.
+- [ ] `.env.local`, `.baileys_auth`, dan data pribadi tidak masuk Git.
+- [ ] Backup `data/` dan `.baileys_auth/` tersimpan aman.
+- [ ] Hanya satu instance menjalankan Baileys untuk akun WhatsApp tersebut.
 - [ ] Campaign test dikirim hanya ke nomor yang memberi izin.
