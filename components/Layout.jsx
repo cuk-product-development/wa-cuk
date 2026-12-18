@@ -16,15 +16,35 @@ function NavLink({ href, children, onClick, active }) {
 function Sidebar({ onClose, variant }) {
   const router = useRouter()
   const menuItems = [
-    ['/dashboard', 'Dashboard', '⌂'],
-    ['/dashboard/qr-scanner', 'Session', '▱'],
-    ['/dashboard/send', 'Messages', '➤'],
-    ['/dashboard/api-docs', 'API Docs', '{}'],
+    {
+      href: '/dashboard',
+      label: 'Dashboard',
+      icon: (
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m3.5 10 8.5-6.5 8.5 6.5" />
+          <path d="M5.5 9v11h13V9" />
+          <path d="M9.5 20v-6h5v6" />
+        </svg>
+      ),
+    },
+    { href: '/dashboard/qr-scanner', label: 'Session', icon: '▱' },
+    { href: '/dashboard/send', label: 'Messages', icon: '➤' },
+    { href: '/dashboard/api-docs', label: 'API Docs', icon: '{}' },
   ]
 
   return (
     <nav className="menu">
-      {menuItems.map(([href, label, icon]) => (
+      {menuItems.map(({ href, label, icon }) => (
         <NavLink
           key={label}
           href={href}
