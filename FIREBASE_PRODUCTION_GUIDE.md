@@ -2,7 +2,7 @@
 
 ## Rekomendasi untuk aplikasi ini
 
-Aplikasi ini bukan frontend Next.js statis. Ia menjalankan koneksi WhatsApp Web melalui Baileys, menyimpan sesi di `.baileys_auth`, dan menyimpan campaign di file JSON lokal (`data/campaigns.json` dan `data/messages.json`).
+Aplikasi ini bukan frontend Next.js statis. Ia menjalankan koneksi WhatsApp Web melalui Baileys, menyimpan sesi lokal di `.baileys_auth` (atau di private Vercel Blob saat berjalan di Vercel), dan menyimpan campaign di file JSON lokal (`data/campaigns.json` dan `data/messages.json`).
 
 Karena itu, **jangan deploy seluruh aplikasi ke Firebase Hosting atau Vercel dengan asumsi koneksi WhatsApp dan file lokal akan persisten**. Platform function dapat mengganti atau menghentikan instance; filesystem-nya bukan penyimpanan permanen. Akibatnya koneksi WhatsApp dapat putus dan file data lokal bisa hilang.
 
@@ -26,7 +26,7 @@ Sumber batas dan harga resmi: [Firebase plans](https://firebase.google.com/prici
 
 Jalankan aplikasi pada PC yang selalu menyala dan gunakan akses privat, misalnya LAN atau VPN pribadi. Langkah dasarnya:
 
-1. Pasang Node.js 20 atau lebih baru pada PC.
+1. Pasang Node.js 22 atau lebih baru pada PC.
 2. Salin source code ke PC, lalu jalankan `npm ci` dan `npm run build`.
 3. Baileys tidak membutuhkan Chrome; koneksi WhatsApp aktif otomatis saat server dimulai.
 4. Jalankan `npm start`; aplikasi memakai port 3007.
@@ -37,9 +37,9 @@ Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala ter
 
 ### Catatan Vercel
 
-Baileys already saves its authentication state as JSON files in `.baileys_auth`. On Vercel, the current code places these files under `/tmp`, which is temporary and not shared between function instances. Copying or converting the session to a JSON file does not make Vercel's filesystem persistent or keep its WebSocket process alive.
+The Baileys authentication files are stored in a private Vercel Blob object (`wa-auth/baileys-auth.json`) and restored to `/tmp` as a working copy. Connect a private Blob store to the Vercel project for every environment that will run the WhatsApp API. The Blob-backed lock reduces simultaneous socket initialization, but it is a lease and can expire if a serverless instance is suspended.
 
-If the PC must be off, run Baileys on an always-on server with persistent storage, move the session files there securely, and point the Vercel UI to that server's protected API. Vercel can remain the UI, but Vercel Functions alone cannot guarantee a persistent Baileys connection. Never commit or share the `.baileys_auth` files.
+This only persists credentials and Signal keys; it does not keep a Baileys WebSocket alive. Vercel Functions can be frozen or replaced, and campaign JSON data still uses temporary local storage. Do not rely on Vercel alone for a guaranteed 24/7 connection or campaign database. For that, run Baileys on an always-on server with persistent storage and point the Vercel UI to that server's protected API. Never commit or share auth files or Blob contents.
 
 ## 1. Buat project dan aktifkan billing
 

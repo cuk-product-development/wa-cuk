@@ -21,6 +21,19 @@ const endpoints = [
   },
   {
     method: 'GET',
+    path: '/api/wa/init',
+    description: 'Memulai koneksi Baileys jika belum berjalan.',
+    request: null,
+    response: `{
+  "success": true,
+  "wa_status": {
+    "connected": false,
+    "status": "Tidak terhubung"
+  }
+}`,
+  },
+  {
+    method: 'GET',
     path: '/api/wa/status',
     description: 'Melihat status koneksi WhatsApp.',
     request: null,
@@ -44,8 +57,21 @@ const endpoints = [
   },
   {
     method: 'POST',
+    path: '/api/wa/send',
+    description: 'Mengirim satu pesan WhatsApp.',
+    request: `{
+  "phone_number": "6281234567890",
+  "message": "Halo"
+}`,
+    response: `{
+  "success": true,
+  "messageId": "MESSAGE_ID"
+}`,
+  },
+  {
+    method: 'POST',
     path: '/api/wa/logout',
-    description: 'Memutuskan sesi WhatsApp dan menyiapkan sesi baru.',
+    description: 'Logout WhatsApp dan menghapus kredensial sesi tersimpan.',
     request: null,
     response: `{
   "success": true,
