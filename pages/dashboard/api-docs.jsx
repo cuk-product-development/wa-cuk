@@ -2,8 +2,6 @@ import { useState } from 'react'
 import Layout from '../../components/Layout'
 import ProtectedRoute from '../../components/ProtectedRoute'
 
-const API_BASE_URL = 'http://127.0.0.1:3007'
-
 const endpoints = [
   {
     method: 'POST',
@@ -145,17 +143,17 @@ export default function ApiDocs() {
           <section className="api-docs-header">
             <div>
               <h1>Dokumentasi API</h1>
-              <p>API WhatsApp dan campaign berjalan di Next.js lokal pada PC ini.</p>
+              <p>Endpoint REST yang dapat digunakan oleh sistem atau aplikasi eksternal.</p>
             </div>
             <div className="api-base-url">
-              <span>Base URL WhatsApp/Campaign</span>
-              <code>{API_BASE_URL}</code>
+              <span>Base URL</span>
+              <code>{typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3007'}</code>
             </div>
           </section>
 
           <div className="api-notice">
-            Buka dashboard Vercel dari PC yang menjalankan Next.js lokal. Izinkan akses jaringan lokal di browser
-            jika diminta. Endpoint login tetap menggunakan domain website.
+            <strong>Format request:</strong> gunakan header <code>Content-Type: application/json</code>.
+            Semua endpoint mengembalikan JSON.
           </div>
 
           <section className="api-endpoint-list">
@@ -166,12 +164,10 @@ export default function ApiDocs() {
                   <code>{endpoint.path}</code>
                   <button
                     type="button"
-                    onClick={() => {
-                      const baseUrl = endpoint.path === '/api/auth/login'
-                        ? window.location.origin
-                        : API_BASE_URL
-                      copyText(`${baseUrl}${endpoint.path}`, `path-${index}`)
-                    }}
+                    onClick={() => copyText(
+                      `${typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3007'}${endpoint.path}`,
+                      `path-${index}`
+                    )}
                   >
                     {copied === `path-${index}` ? 'Tersalin' : 'Copy'}
                   </button>

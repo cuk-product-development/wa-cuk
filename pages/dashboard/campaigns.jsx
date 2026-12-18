@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import Layout from '../../components/Layout'
 import ProtectedRoute from '../../components/ProtectedRoute'
-import { localApiUrl } from '../../utils/localApi'
 
 export default function Campaigns() {
   const [campaigns, setCampaigns] = useState([])
@@ -17,7 +16,7 @@ export default function Campaigns() {
 
   useEffect(() => {
     setLoading(true)
-    const url = new URL(localApiUrl('/api/campaigns'))
+    const url = new URL('/api/campaigns', window.location.origin)
     url.searchParams.set('page', page)
     url.searchParams.set('per_page', perPage)
     url.searchParams.set('sort_by', sortBy)
@@ -38,7 +37,7 @@ export default function Campaigns() {
 
   async function handleDetail(id) {
     setDetailLoading(true)
-    const res = await fetch(localApiUrl(`/api/campaigns/${id}`))
+    const res = await fetch(`/api/campaigns/${id}`)
     const json = await res.json()
     setSelected(json.data || null)
     setDetailLoading(false)
@@ -46,7 +45,7 @@ export default function Campaigns() {
 
   async function handleDelete(id) {
     if (!confirm('Hapus campaign ini?')) return
-    await fetch(localApiUrl(`/api/campaigns/${id}`), { method: 'DELETE' })
+    await fetch(`/api/campaigns/${id}`, { method: 'DELETE' })
     setCampaigns(c => c.filter(x => String(x.id) !== String(id)))
   }
 

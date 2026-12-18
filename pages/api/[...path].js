@@ -9,33 +9,6 @@ import {
 } from '../../lib/waService'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-const allowedOrigins = new Set([
-  'https://wa-ff.vercel.app',
-  'http://localhost:3007',
-  'http://127.0.0.1:3007',
-])
-
-function configureLocalAccess(req, res) {
-  const origin = req.headers.origin
-  if (origin && !allowedOrigins.has(origin)) {
-    res.status(403).json({ success: false, message: 'Origin tidak diizinkan' })
-    return false
-  }
-
-  if (origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin)
-    res.setHeader('Vary', 'Origin')
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-  res.setHeader('Access-Control-Allow-Private-Network', 'true')
-
-  if (req.method === 'OPTIONS') {
-    res.status(204).end()
-    return false
-  }
-  return true
-}
 
 function methodNotAllowed(res) {
   return res.status(405).json({ success: false, message: 'Method not allowed' })
@@ -275,8 +248,6 @@ async function handleCampaigns(req, res, segments) {
 }
 
 export default async function handler(req, res) {
-  if (!configureLocalAccess(req, res)) return
-
   const segments = Array.isArray(req.query.path) ? req.query.path : []
 
   try {

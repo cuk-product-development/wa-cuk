@@ -37,9 +37,9 @@ Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala ter
 
 ### Catatan Vercel
 
-Vercel dapat menjalankan UI Next.js, tetapi bukan proses Baileys yang dijamin selalu hidup. Untuk memakai sesi Baileys di PC yang sama saat membuka UI Vercel, jalankan aplikasi Next.js di PC pada `127.0.0.1:3007`; halaman dashboard Vercel mengirim request WhatsApp dan campaign langsung ke API lokal tersebut. Sesi `.baileys_auth` dan data campaign tetap berada di PC. Browser mungkin meminta izin akses jaringan lokal. PC dan proses Next.js harus tetap hidup, dan cara ini hanya berlaku di browser pada PC itu.
+Baileys already saves its authentication state as JSON files in `.baileys_auth`. On Vercel, the current code places these files under `/tmp`, which is temporary and not shared between function instances. Copying or converting the session to a JSON file does not make Vercel's filesystem persistent or keep its WebSocket process alive.
 
-API Function Vercel sendiri tidak dapat membaca sesi atau filesystem PC. Jika UI harus dipakai dari perangkat lain, diperlukan backend persisten yang dapat dijangkau melalui HTTPS dan dilindungi autentikasi; jangan mengekspos endpoint pengiriman tanpa perlindungan.
+If the PC must be off, run Baileys on an always-on server with persistent storage, move the session files there securely, and point the Vercel UI to that server's protected API. Vercel can remain the UI, but Vercel Functions alone cannot guarantee a persistent Baileys connection. Never commit or share the `.baileys_auth` files.
 
 ## 1. Buat project dan aktifkan billing
 

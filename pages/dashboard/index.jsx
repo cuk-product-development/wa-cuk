@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import Layout from '../../components/Layout'
 import ProtectedRoute from '../../components/ProtectedRoute'
-import { localApiUrl } from '../../utils/localApi'
 
 export default function Dashboard() {
   const [stats, setStats] = useState({ campaigns: 0, sent: 0, pending: 0, totalRecipients: 0 })
@@ -10,7 +9,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const loadStats = () => {
-      fetch(localApiUrl('/api/campaigns?per_page=1000&disable_paging=1'))
+      fetch('/api/campaigns?per_page=1000&disable_paging=1')
         .then(r => r.json())
         .then(json => {
         const campaigns = json.data || []
@@ -22,7 +21,7 @@ export default function Dashboard() {
           campaigns.flatMap(campaign => Array.isArray(campaign.recipients) ? campaign.recipients : [])
         )
         Promise.all(
-          campaigns.map(campaign => fetch(localApiUrl(`/api/campaigns/${campaign.id}`)).then(r => r.json()).catch(() => null))
+          campaigns.map(campaign => fetch(`/api/campaigns/${campaign.id}`).then(r => r.json()).catch(() => null))
         ).then(details => {
           const sent = details.reduce((total, detail) => {
             const rows = detail?.data?.messages || []
@@ -40,12 +39,12 @@ export default function Dashboard() {
     }
 
     const loadWAStatus = () => {
-      fetch(localApiUrl('/api/wa/status'), { cache: 'no-store' })
+      fetch('/api/wa/status', { cache: 'no-store' })
         .then(r => r.json())
         .then(json => setWaStatus(json.wa_status || null))
         .catch(() => setWaStatus(null))
 
-      fetch(localApiUrl('/api/wa/qr'), { cache: 'no-store' })
+      fetch('/api/wa/qr', { cache: 'no-store' })
         .then(r => r.json())
         .then(json => setQrCode(json.qr || null))
         .catch(() => setQrCode(null))
@@ -53,7 +52,7 @@ export default function Dashboard() {
 
     loadStats()
     loadWAStatus()
-    fetch(localApiUrl('/api/wa/init')).catch(() => {})
+    fetch('/api/wa/init').catch(() => {})
 
     const waInterval = setInterval(loadWAStatus, 3000)
     const statsInterval = setInterval(loadStats, 15000)
