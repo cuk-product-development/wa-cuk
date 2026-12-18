@@ -1,0 +1,10 @@
+.next/
+node_modules/
+.wwebjs_auth/
+.wwebjs_cache/
+auth_info/
+auth_info_baileys/
+logs/
+data/*.json
+!data/.gitkeep
+.env.local

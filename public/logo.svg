@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" fill="none">
+  <!-- "Fresh" text -->
+  <text x="10" y="110" font-family="'Nunito','Rounded Mplus 1c','Arial Rounded MT Bold',Arial,sans-serif" font-size="108" font-weight="700" fill="#5a5a5a" letter-spacing="-2">Fresh</text>
+  <!-- "Factory" text -->
+  <text x="10" y="235" font-family="'Nunito','Rounded Mplus 1c','Arial Rounded MT Bold',Arial,sans-serif" font-size="108" font-weight="700" fill="#5a5a5a" letter-spacing="-2">Factory</text>
+
+  <!-- Blue snowflake top-right, centered at ~385,55 r~52 -->
+  <g transform="translate(385,55)" stroke="#1a8fd1" stroke-width="10" stroke-linecap="round">
+    <!-- 6 main arms -->
+    <line x1="0" y1="-48" x2="0" y2="48"/>
+    <line x1="-41.6" y1="-24" x2="41.6" y2="24"/>
+    <line x1="41.6" y1="-24" x2="-41.6" y2="24"/>
+    <!-- branches on vertical arm -->
+    <line x1="0" y1="-28" x2="-14" y2="-42"/>
+    <line x1="0" y1="-28" x2="14" y2="-42"/>
+    <line x1="0" y1="28" x2="-14" y2="42"/>
+    <line x1="0" y1="28" x2="14" y2="42"/>
+    <!-- branches on top-right arm -->
+    <line x1="24.2" y1="-14" x2="36.4" y2="-28"/>
+    <line x1="24.2" y1="-14" x2="38.4" y2="-7"/>
+    <line x1="-24.2" y1="14" x2="-36.4" y2="28"/>
+    <line x1="-24.2" y1="14" x2="-38.4" y2="7"/>
+    <!-- branches on top-left arm -->
+    <line x1="-24.2" y1="-14" x2="-36.4" y2="-28"/>
+    <line x1="-24.2" y1="-14" x2="-38.4" y2="-7"/>
+    <line x1="24.2" y1="14" x2="36.4" y2="28"/>
+    <line x1="24.2" y1="14" x2="38.4" y2="7"/>
+  </g>
+</svg>
