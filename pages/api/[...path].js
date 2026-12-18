@@ -2,6 +2,7 @@ import { Campaign, Message } from '../../lib/db'
 import { pagination } from '../../lib/pagination'
 import {
   disconnectWA,
+  ensureWAConnected,
   getQRDataUrl,
   getWAStatus,
   initializeWA,
@@ -116,11 +117,12 @@ async function handleCampaigns(req, res, segments) {
         })
       }
 
-      if (auto_send && !getWAStatus().connected) {
+      if (auto_send && !(await ensureWAConnected())) {
         return res.status(503).json({
           success: false,
           message: 'WhatsApp belum terhubung. Scan QR code dulu.',
           wa_status: getWAStatus(),
+          qr: getQRDataUrl(),
         })
       }
 
@@ -215,12 +217,12 @@ async function handleCampaigns(req, res, segments) {
       return res.status(404).json({ success: false, message: 'Campaign tidak ditemukan' })
     }
 
-    const waStatus = getWAStatus()
-    if (!waStatus.connected) {
+    if (!(await ensureWAConnected())) {
       return res.status(503).json({
         success: false,
         message: 'WhatsApp belum terhubung. Silakan scan QR code terlebih dahulu.',
-        wa_status: waStatus,
+        wa_status: getWAStatus(),
+        qr: getQRDataUrl(),
       })
     }
 
