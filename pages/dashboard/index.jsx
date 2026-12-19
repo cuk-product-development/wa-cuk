@@ -21,7 +21,6 @@ export default function Dashboard() {
   const [statsError, setStatsError] = useState('')
   const [statsLoading, setStatsLoading] = useState(true)
   const [waStatus, setWaStatus] = useState(null)
-  const [qrCode, setQrCode] = useState(null)
 
   useEffect(() => {
     const loadStats = async () => {
@@ -45,16 +44,10 @@ export default function Dashboard() {
         .then(r => r.json())
         .then(json => setWaStatus(json.wa_status || null))
         .catch(() => setWaStatus(null))
-
-      fetch('/api/wa/qr', { cache: 'no-store' })
-        .then(r => r.json())
-        .then(json => setQrCode(json.qr || null))
-        .catch(() => setQrCode(null))
     }
 
     loadStats()
     loadWAStatus()
-    fetch('/api/wa/init').catch(() => {})
 
     const waInterval = setInterval(loadWAStatus, 3000)
     const statsInterval = setInterval(loadStats, 15000)
@@ -103,8 +96,6 @@ export default function Dashboard() {
               <strong>Status Koneksi</strong>
               {waStatus?.connected ? (
                 <div className="qr-placeholder connected-placeholder">✓</div>
-              ) : qrCode ? (
-                <img src={qrCode} alt="QR WhatsApp" />
               ) : (
                 <div className="qr-placeholder">QR</div>
               )}

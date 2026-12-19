@@ -9,8 +9,6 @@ import {
   stopWA,
 } from '../../lib/waService'
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
 function methodNotAllowed(res) {
   return res.status(405).json({ success: false, message: 'Method not allowed' })
 }
@@ -44,11 +42,6 @@ async function handleWhatsApp(req, res, action) {
   if (action === 'qr' && req.method === 'GET') {
     try {
       await initializeWA()
-      const deadline = Date.now() + 6000
-      while (!(await getQRDataUrl()) && !(await getWAStatus()).connected && Date.now() < deadline) {
-        await wait(250)
-      }
-
       const qr = await getQRDataUrl()
       return res.status(200).json({
         success: true,

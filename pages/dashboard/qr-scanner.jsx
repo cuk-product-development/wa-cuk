@@ -11,15 +11,21 @@ export default function QRScanner() {
   const [loggingOut, setLoggingOut] = useState(false)
   const statusInterval = useRef(null)
   const qrInterval = useRef(null)
+  const qrRequestInFlight = useRef(false)
 
   const fetchQR = async () => {
+    if (qrRequestInFlight.current) return
+    qrRequestInFlight.current = true
     try {
       const res = await fetch('/api/wa/qr')
       const json = await res.json()
       if (json.qr) { setQrCode(json.qr); setError('') }
       else setError(json.message || 'QR belum tersedia')
     } catch (err) { setError('Gagal ambil QR: ' + err.message) }
-    setLoading(false)
+    finally {
+      qrRequestInFlight.current = false
+      setLoading(false)
+    }
   }
 
   const fetchStatus = async () => {
@@ -31,8 +37,6 @@ export default function QRScanner() {
   }
 
   useEffect(() => {
-    // Trigger WA init
-    fetch('/api/wa/init').catch(() => {})
     fetchQR()
     fetchStatus()
     statusInterval.current = setInterval(fetchStatus, 8000)
