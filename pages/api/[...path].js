@@ -41,7 +41,6 @@ async function handleWhatsApp(req, res, action) {
 
   if (action === 'qr' && req.method === 'GET') {
     try {
-      await initializeWA()
       const qr = await getQRDataUrl()
       return res.status(200).json({
         success: true,

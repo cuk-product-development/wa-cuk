@@ -36,8 +36,19 @@ export default function QRScanner() {
     } catch (_) {}
   }
 
+  const startWA = async () => {
+    try {
+      const res = await fetch('/api/wa/init')
+      const json = await res.json()
+      if (!res.ok) setError(json.message || 'Gagal memulai WhatsApp')
+    } catch (err) {
+      setError('Gagal memulai WhatsApp: ' + err.message)
+    }
+    await fetchQR()
+  }
+
   useEffect(() => {
-    fetchQR()
+    startWA()
     fetchStatus()
     statusInterval.current = setInterval(fetchStatus, 8000)
     qrInterval.current = setInterval(fetchQR, 3000)
@@ -71,7 +82,7 @@ export default function QRScanner() {
     } catch (_) {}
 
     await new Promise(r => setTimeout(r, 2500))
-    await fetchQR()
+    await startWA()
     setLoggingOut(false)
 
     statusInterval.current = setInterval(fetchStatus, 8000)
