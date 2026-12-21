@@ -43,6 +43,8 @@ This only persists the browser profile; it does not keep Chromium or the WhatsAp
 
 If `/api/wa/init` reports a Supabase `401` or `403`, verify that the server-only key belongs to the project in `SUPABASE_URL`. If the bucket or table is missing, apply the SQL migration above. Supabase project limits still apply.
 
+Transient Supabase network failures are retried briefly. If `fetch failed` continues, verify Vercel can reach the project URL and that its environment variables belong to the same active Supabase project.
+
 ## 1. Buat project dan aktifkan billing
 
 1. Buka [Firebase Console](https://console.firebase.google.com/) dan buat project baru, atau pilih project yang sudah ada.
