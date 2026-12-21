@@ -70,7 +70,7 @@ export default function Dashboard() {
           <section className="dashboard-heading">
             <div className="dashboard-title-icon">●</div>
             <div>
-              <h1>Baileys WhatsApp Dashboard</h1>
+              <h1>WhatsApp Web Dashboard</h1>
               <p>Kelola sesi, kirim pesan, dan pantau aktivitas WhatsApp secara real-time.</p>
             </div>
             <div className="dashboard-heading-actions">
@@ -83,10 +83,10 @@ export default function Dashboard() {
             <span className="system-status-icon">✓</span>
             <strong>
               {waStatus === null
-                ? 'Memeriksa koneksi Baileys...'
+                ? 'Memeriksa koneksi WhatsApp...'
                 : waStatus.connected
-                  ? 'Baileys terhubung dan berjalan normal.'
-                  : 'Baileys belum terhubung. Scan QR untuk memulai.'}
+                  ? 'WhatsApp terhubung dan berjalan normal.'
+                  : 'WhatsApp belum terhubung. Scan QR untuk memulai.'}
             </strong>
             <button type="button" onClick={() => window.location.reload()} aria-label="Refresh dashboard">↻</button>
           </div>

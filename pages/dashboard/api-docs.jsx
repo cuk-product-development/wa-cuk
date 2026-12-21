@@ -22,7 +22,7 @@ const endpoints = [
   {
     method: 'GET',
     path: '/api/wa/init',
-    description: 'Memulai koneksi Baileys jika belum berjalan.',
+    description: 'Memulai koneksi WhatsApp jika belum berjalan.',
     request: null,
     response: `{
   "success": true,
