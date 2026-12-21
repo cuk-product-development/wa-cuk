@@ -37,11 +37,11 @@ Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala ter
 
 ### Catatan Vercel
 
-The `whatsapp-web.js` browser profile is periodically archived to the private `wa-wwebjs-auth` Supabase Storage bucket. The `wa_session_storage` table holds the socket lease. Run [`supabase/wa_session_storage.sql`](./supabase/wa_session_storage.sql) in the Supabase SQL Editor; it creates the table and private bucket. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in each Vercel environment that will run the WhatsApp API. Keep the service-role key server-only; never use a `NEXT_PUBLIC_` prefix or commit the key. The database-backed lock reduces simultaneous browser startup, but it is a lease and can expire if a serverless instance is suspended.
+The `whatsapp-web.js` browser profile is periodically archived to the private `wa-wwebjs-auth` Supabase Storage bucket. The `wa_session_storage` table holds the socket lease. Run [`supabase/wa_session_storage.sql`](./supabase/wa_session_storage.sql) in the Supabase SQL Editor; it creates the table and private bucket. Configure `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in each Vercel environment that will run the WhatsApp API. The legacy `SUPABASE_SERVICE_ROLE_KEY` variable is also accepted. Keep the key server-only; never use a `NEXT_PUBLIC_` prefix or commit it. The database-backed lock reduces simultaneous browser startup, but it is a lease and can expire if a serverless instance is suspended.
 
 This only persists the browser profile; it does not keep Chromium or the WhatsApp WebSocket alive. Vercel Functions can be frozen or replaced, and campaign JSON data still uses temporary local storage. Do not rely on Vercel alone for a guaranteed 24/7 connection or campaign database. For that, run this service on an always-on server with persistent storage and point the Vercel UI to that server's protected API. Never commit or share auth files or the Supabase service-role key.
 
-If `/api/wa/init` reports a Supabase `401` or `403`, verify that the server-only `SUPABASE_SERVICE_ROLE_KEY` belongs to the project in `SUPABASE_URL`. If the bucket or table is missing, apply the SQL migration above. Supabase project limits still apply.
+If `/api/wa/init` reports a Supabase `401` or `403`, verify that the server-only key belongs to the project in `SUPABASE_URL`. If the bucket or table is missing, apply the SQL migration above. Supabase project limits still apply.
 
 ## 1. Buat project dan aktifkan billing
 
@@ -152,7 +152,7 @@ Isi minimal:
 ```dotenv
 NODE_ENV=production
 SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVER_ONLY_SERVICE_ROLE_KEY
+SUPABASE_SECRET_KEY=YOUR_SERVER_ONLY_SECRET_KEY
 ```
 
 Jalankan [`supabase/wa_session_storage.sql`](./supabase/wa_session_storage.sql) di Supabase SQL Editor untuk membuat lease table dan private session bucket. Ganti placeholder dengan nilai project; jangan memasukkan key ke repository atau membagikannya. Simpan secret di Secret Manager atau file environment dengan permission terbatas.
