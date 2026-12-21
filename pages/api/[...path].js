@@ -9,6 +9,10 @@ import {
   stopWA,
 } from '../../lib/waService'
 
+export const config = {
+  maxDuration: 60,
+}
+
 function methodNotAllowed(res) {
   return res.status(405).json({ success: false, message: 'Method not allowed' })
 }
