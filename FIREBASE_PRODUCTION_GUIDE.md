@@ -41,6 +41,8 @@ The Baileys authentication files are stored in a private Vercel Blob object (`wa
 
 This only persists credentials and Signal keys; it does not keep a Baileys WebSocket alive. Vercel Functions can be frozen or replaced, and campaign JSON data still uses temporary local storage. Do not rely on Vercel alone for a guaranteed 24/7 connection or campaign database. For that, run Baileys on an always-on server with persistent storage and point the Vercel UI to that server's protected API. Never commit or share auth files or Blob contents.
 
+If `/api/wa/init` logs `Vercel Blob read failed ... 403 Forbidden`, check that the private Blob store is connected to the same Vercel project and deployment environment, and that `BLOB_STORE_ID` belongs to that store. When both OIDC and a read-write token are configured, the SDK prefers OIDC, so adding a read-write token alone will not correct a stale or mismatched OIDC/store connection. Reconnect the intended store to the affected environment and redeploy; do not manually set `VERCEL_OIDC_TOKEN`.
+
 ## 1. Buat project dan aktifkan billing
 
 1. Buka [Firebase Console](https://console.firebase.google.com/) dan buat project baru, atau pilih project yang sudah ada.
