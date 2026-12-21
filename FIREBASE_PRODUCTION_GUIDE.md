@@ -37,11 +37,11 @@ Cara ini gratis jika PC dan internet sudah tersedia, tetapi PC harus menyala ter
 
 ### Catatan Vercel
 
-The Baileys authentication files are stored in a private Vercel Blob object (`wa-auth/baileys-auth.json`) and restored to `/tmp` as a working copy. Connect a private Blob store to the Vercel project for every environment that will run the WhatsApp API. The Blob-backed lock reduces simultaneous socket initialization, but it is a lease and can expire if a serverless instance is suspended.
+The Baileys authentication files and socket locks are stored in the `wa_session_storage` table in the same Supabase project used by the PHP backend, then restored to `/tmp` as a working copy. Run [`supabase/wa_session_storage.sql`](./supabase/wa_session_storage.sql) once in the Supabase SQL Editor. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in each Vercel environment that will run the WhatsApp API. Keep the service-role key server-only; never use a `NEXT_PUBLIC_` prefix or commit the key. The database-backed lock reduces simultaneous socket initialization, but it is a lease and can expire if a serverless instance is suspended.
 
-This only persists credentials and Signal keys; it does not keep a Baileys WebSocket alive. Vercel Functions can be frozen or replaced, and campaign JSON data still uses temporary local storage. Do not rely on Vercel alone for a guaranteed 24/7 connection or campaign database. For that, run Baileys on an always-on server with persistent storage and point the Vercel UI to that server's protected API. Never commit or share auth files or Blob contents.
+This only persists credentials and Signal keys; it does not keep a Baileys WebSocket alive. Vercel Functions can be frozen or replaced, and campaign JSON data still uses temporary local storage. Do not rely on Vercel alone for a guaranteed 24/7 connection or campaign database. For that, run Baileys on an always-on server with persistent storage and point the Vercel UI to that server's protected API. Never commit or share auth files or the Supabase service-role key.
 
-If `/api/wa/init` logs `Vercel Blob read failed ... 403 Forbidden`, check that the private Blob store is connected to the same Vercel project and deployment environment, and that `BLOB_STORE_ID` belongs to that store. When both OIDC and a read-write token are configured, the SDK prefers OIDC, so adding a read-write token alone will not correct a stale or mismatched OIDC/store connection. Reconnect the intended store to the affected environment and redeploy; do not manually set `VERCEL_OIDC_TOKEN`.
+If `/api/wa/init` reports a Supabase `401` or `403`, verify that the server-only `SUPABASE_SERVICE_ROLE_KEY` belongs to the project in `SUPABASE_URL`. If it reports that the table is missing, apply the SQL migration above. Session data in Supabase avoids Vercel Blob's quota, but Supabase project limits still apply.
 
 ## 1. Buat project dan aktifkan billing
 
